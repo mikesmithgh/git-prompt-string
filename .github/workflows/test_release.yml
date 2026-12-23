@@ -12,9 +12,7 @@ on:
         default: false
 
 permissions:
-  contents: write
-  issues: write
-  pull-requests: write
+  contents: read
 
 jobs:
   test:
@@ -22,24 +20,24 @@ jobs:
     strategy:
       matrix:
         os:
-         - ubuntu-22.04
-         - windows-2022
-         - macos-12
+         - ubuntu-latest
+         - windows-latest
+         - macos-latest
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
           cache: true
 
       - name: (debug) Setup tmate session
-        if: ${{ inputs.enable_debug_tmate }} 
+        if: ${{ inputs.enable_debug_tmate }}
         uses: mxschmitt/action-tmate@v3
 
       - name: test
@@ -55,37 +53,41 @@ jobs:
 
   release:
     if: (github.ref == 'refs/heads/main') && (github.repository_owner == 'mikesmithgh')
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     name: release
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
     needs: 
       - test
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false # see https://github.com/semantic-release/semantic-release/discussions/2557
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
           cache: true
 
       - name: Setup Node 
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
           node-version: lts/*
           
       - name: Setup GoReleaser
-        uses: goreleaser/goreleaser-action@v5
+        uses: goreleaser/goreleaser-action@v7
         with:
           distribution: goreleaser
-          version: latest
+          version: "~> v2"
           install-only: true
 
       - name: (debug) Setup tmate session
-        if: ${{ inputs.enable_debug_tmate }} 
+        if: ${{ inputs.enable_debug_tmate }}
         uses: mxschmitt/action-tmate@v3
 
       - name: Semantic Release
