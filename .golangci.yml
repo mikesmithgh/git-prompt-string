@@ -1,30 +1,36 @@
+version: "2"
+
 linters:
   enable:
-    - errcheck
-    - gosimple
-    - govet
-    - ineffassign
-    - staticcheck 
-    - unused 
-    - errorlint
-    - gofmt
-    - goimports
-    - gosec
-    - whitespace
     - bodyclose
     - dogsled
     - durationcheck
     - errorlint
     - exhaustive
-    - exportloopref
     - goconst
     - gocritic
     - gosec
     - importas
     - nilerr
-    - gofumpt
+    - whitespace
+  settings:
+    errcheck:
+      exclude-functions:
+        - fmt.Fprint
+    gosec:
+      excludes:
+        - G204 # subprocess launched with variable: git is invoked by design
+        - G304 # file inclusion via variable: reading user-specified config paths is intended
+        - G703 # path traversal via taint analysis: same as G304
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters:
+          - errcheck
+          - goconst
 
-linters-settings:
-  gosec:
-    excludes:
-      - G204
+formatters:
+  enable:
+    - gofmt
+    - gofumpt
+    - goimports
